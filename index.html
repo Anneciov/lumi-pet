@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lumi">
 <title>Lumi, bichinho assistente</title>
-<meta name="claude:search" content="Um pet digital: uma bola preta de vidro com dois olhos grandes e brilhantes que reagem ao toque, ficando felizes, apaixonados, surpresos, bravos, tontos ou dormindo. Mostra a hora e a data, toca um sino a cada hora e mostra a previsão do tempo com desenhos de sol, nuvem e chuva, e responde a pedidos simples como hora, data, timer, contas, piadas e cara ou coroa. Parecido com um Tamagotchi ou um bichinho virtual assistente.">
+<meta name="claude:search" content="Um pet digital: uma bola preta de vidro com dois olhos grandes e brilhantes que reagem ao toque, ficando felizes, apaixonados, surpresos, bravos, tontos ou dormindo. Mostra a hora e a data, toca um sino a cada hora e mostra a previsão do tempo com desenhos de sol, nuvem e chuva, e responde a pedidos simples como hora, data, lembretes, timer, contas, piadas e cara ou coroa. Parecido com um Tamagotchi ou um bichinho virtual assistente.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
@@ -74,7 +74,10 @@ form{display:flex;gap:8px}
 input{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 18px}
 .send{min-height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--pink);color:#2a0717;font-weight:600;font-size:16px}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.wx{grid-column:1/-1;margin-top:10px;display:flex;align-items:center;gap:8px;min-height:44px;padding:3px 16px 3px 6px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:15px;text-align:left;width:max-content;max-width:100%}
+.pills{grid-column:1/-1;margin-top:10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.bell{width:22px;height:22px;margin-left:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wx{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:3px 16px 3px 6px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:15px;text-align:left;max-width:82%}
 .wx canvas{width:34px;height:34px;flex:none}
 .wx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet{position:fixed;inset:0;z-index:10;display:grid;align-items:end;justify-items:center}
@@ -115,6 +118,15 @@ select{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line
 .sl{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;align-items:center;gap:10px;font-size:15px}
 .sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
 input[type=range]{min-height:32px;padding:0;border:0;background:none;accent-color:var(--pink);width:100%}
+.rf{display:grid;gap:10px}
+.rrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+.rrow select{border-radius:24px}
+.rl{display:grid;gap:6px}
+.rem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.rem div{display:grid}
+.rem b{font-weight:600}
+.rem small{color:var(--pink);font-size:13px}
+#andSec{display:grid;gap:12px}#andSec[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.holder,.ball.sq,.bubble.pop,.panel{animation:none}}
 </style>
 </head>
@@ -128,7 +140,10 @@ input[type=range]{min-height:32px;padding:0;border:0;background:none;accent-colo
       <button class="ib" id="voz" aria-pressed="false" aria-label="Voz falada" title="Voz"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
       <button class="ib" id="cfgBtn" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg></button>
     </div>
-    <button class="wx" id="wx" aria-label="Abrir previsão do tempo"><canvas id="wxi"></canvas><span id="wxt">Ver previsão do tempo</span></button>
+    <div class="pills">
+      <button class="wx" id="wx" aria-label="Abrir previsão do tempo"><canvas id="wxi"></canvas><span id="wxt">Ver previsão do tempo</span></button>
+      <button class="wx" id="remBtn" aria-label="Abrir lembretes"><svg class="bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span id="remt">Lembretes</span></button>
+    </div>
     <div class="tbox" id="tbox" hidden>Timer <b id="tleft">0:00</b><button id="tcancel" aria-label="Cancelar timer">×</button></div>
   </header>
 
@@ -148,6 +163,8 @@ input[type=range]{min-height:32px;padding:0;border:0;background:none;accent-colo
       <button class="chip">Que dia é hoje?</button>
       <button class="chip">Previsão do tempo</button>
       <button class="chip">Vai chover amanhã?</button>
+      <button class="chip">Lembretes</button>
+      <button class="chip">Me lembra de beber água em 1 hora</button>
       <button class="chip">Timer 30 min</button>
       <button class="chip">Timer 1 hora</button>
       <button class="chip">Conta uma piada</button>
@@ -178,6 +195,23 @@ input[type=range]{min-height:32px;padding:0;border:0;background:none;accent-colo
   </section>
 </div>
 
+<div class="sheet" id="rem" hidden>
+  <div class="scrim" data-rclose></div>
+  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="remT">
+    <header class="ph"><div><h2 id="remT">Lembretes</h2><p class="mute">Ou fale: "me lembra de tomar remédio às 15h".</p></div><button class="x" id="remClose" data-rclose aria-label="Fechar">×</button></header>
+    <form id="remForm" class="rf">
+      <input id="remText" placeholder="O que eu devo lembrar?" autocomplete="off" aria-label="Texto do lembrete">
+      <div class="opts" id="remQuick"><button type="button" class="tb" data-add="15">+15 min</button><button type="button" class="tb" data-add="30">+30 min</button><button type="button" class="tb" data-add="60">+1 hora</button><button type="button" class="tb" data-add="tom9">Amanhã 9h</button></div>
+      <div class="rrow"><input type="datetime-local" id="remAt" aria-label="Data e hora"><select id="remRep" aria-label="Repetir"><option value="no">Não repete</option><option value="day">Todo dia</option><option value="weekdays">Dias úteis</option><option value="week">Toda semana</option></select></div>
+      <button class="send">Salvar lembrete</button>
+    </form>
+    <h3>Próximos</h3>
+    <div class="rl" id="remList"></div>
+    <button class="tb" id="remPerm" type="button" hidden>Ativar avisos do celular</button>
+    <p class="mute" id="remNote">O Lumi avisa enquanto o app estiver aberto, mesmo em segundo plano. Se ele for fechado, avisa dos lembretes perdidos quando você abrir de novo.</p>
+  </section>
+</div>
+
 <div class="sheet" id="cfg" hidden>
   <div class="scrim" data-cclose></div>
   <section class="panel" role="dialog" aria-modal="true" aria-labelledby="cfgT">
@@ -191,6 +225,17 @@ input[type=range]{min-height:32px;padding:0;border:0;background:none;accent-colo
     <label class="sl">Tom <input type="range" id="pitch" min="0.6" max="1.8" step="0.05"><output id="pitchV"></output></label>
     <label class="sl">Velocidade <input type="range" id="rate" min="0.7" max="1.4" step="0.05"><output id="rateV"></output></label>
     <button class="send" id="testVoice" type="button">Testar voz</button>
+    <div id="andSec" hidden>
+      <h3>Notificações do celular</h3>
+      <p class="mute" id="naStatus"></p>
+      <button class="send" id="naOpen" type="button">Permitir acesso às notificações</button>
+      <div class="opts"><button class="tb" id="tgNotif" type="button">Avisar notificações</button><button class="tb" id="tgFalar" type="button">Ler em voz alta</button><button class="tb" id="tgTela" type="button">Manter tela ligada</button></div>
+      <h3>Apps que avisam</h3>
+      <p class="mute">Toque num app para silenciar ou voltar a avisar.</p>
+      <div class="opts" id="appsList"></div>
+      <h3>Últimas notificações</h3>
+      <div class="rl" id="notifList"></div>
+    </div>
     <p class="mute">As vozes vêm do próprio celular. As mais naturais costumam ter "Natural", "Google", "Premium" ou "Aprimorada" no nome. No iPhone, dá para baixar vozes melhores em Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil).</p>
   </section>
 </div>
@@ -201,6 +246,7 @@ const $=id=>document.getElementById(id);
 const ball=$('ball'),bubble=$('bubble'),you=$('you'),cv=$('face'),ctx=cv.getContext('2d');
 const store={get(k,d){try{const v=localStorage.getItem('lumi.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lumi.'+k,JSON.stringify(v))}catch(e){}}};
 let soundOn=store.get('som',true),voiceOn=store.get('voz',false),userName=store.get('nome','');
+const AND=window.LumiAndroid||null;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const pad=n=>String(n).padStart(2,'0');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -235,7 +281,7 @@ function say(t,m,ms=2600,quiet){
   bubble.textContent=t;bubble.classList.remove('pop');void bubble.offsetWidth;bubble.classList.add('pop');
   if(m){setMood(m,ms);if(!quiet&&sfx[m])sfx[m]()}
   if(voiceOn&&!quiet)speak(t)}
-function speak(t){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/°/g,' graus')),v=pickVoice();if(v)u.voice=v;u.lang=v?v.lang:'pt-BR';u.pitch=store.get('tom',1.1);u.rate=store.get('vel',1);speechSynthesis.speak(u)}catch(e){}}
+function speak(t){if(AND){try{AND.speak(t.replace(/°/g,' graus'),+store.get('tom',1.1),+store.get('vel',1),store.get('vozId',''))}catch(e){}return}if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/°/g,' graus')),v=pickVoice();if(v)u.voice=v;u.lang=v?v.lang:'pt-BR';u.pitch=store.get('tom',1.1);u.rate=store.get('vel',1);speechSynthesis.speak(u)}catch(e){}}
 
 /* rosto desenhado */
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -336,6 +382,78 @@ setInterval(()=>{
   if(mood==='sleep'||mood==='sleepy')setLook(0,.3);
   else if(mood==='idle'&&Date.now()-lastLook>3000&&Math.random()<.45)setLook(Math.random()*1.6-.8,Math.random()*1.2-.6)},1500);
 
+/* lembretes */
+let rems=[],remReady=false;try{rems=JSON.parse(localStorage.getItem('lumi.lemb'))||[]}catch(e){rems=[]}
+const saveRems=()=>{try{localStorage.setItem('lumi.lemb',JSON.stringify(rems))}catch(e){}};
+const p2=n=>String(n).padStart(2,'0'),hm2=ts=>{const d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const el2=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const DIAS=['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
+const REPN={no:'',day:'todo dia',weekdays:'dias úteis',week:'toda semana'};
+function whenLabel(ts){const d=new Date(ts),n=new Date(),dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+  return dd===0?'Hoje, '+hm2(ts):dd===1?'Amanhã, '+hm2(ts):new Intl.DateTimeFormat('pt-BR',{weekday:'short',day:'numeric',month:'short'}).format(d).replace(/\./g,'')+', '+hm2(ts)}
+function nextAt(r){const d=new Date(r.at);do{if(r.rep==='day')d.setDate(d.getDate()+1);else if(r.rep==='week')d.setDate(d.getDate()+7);else{do d.setDate(d.getDate()+1);while(d.getDay()===0||d.getDay()===6)}}while(d.getTime()<=Date.now());return d.getTime()}
+function nativeSched(r){if(AND)try{AND.schedule(r.id,r.at,r.text,r.rep)}catch(e){}}
+function addRem(text,at,rep){const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),text,at,rep:rep||'no'};rems.push(r);saveRems();renderRems();nativeSched(r);
+  try{if(!AND&&'Notification'in window&&Notification.permission==='default')Notification.requestPermission().then(syncPerm).catch(()=>{})}catch(e){}return r}
+function delRem(r){rems=rems.filter(x=>x!==r);saveRems();renderRems();if(AND)try{AND.cancel(r.id)}catch(e){}}
+function renderRems(){
+  const act=rems.slice().sort((a,b)=>a.at-b.at),list=$('remList');list.replaceChildren();
+  if(!act.length)list.append(el2('p','mute','Nenhum lembrete ainda.'));
+  for(const r of act){const row=el2('div','rem'),info=el2('div'),del=el2('button','x','×');
+    info.append(el2('b',null,whenLabel(r.at)),el2('span',null,r.text));if(r.rep!=='no')info.append(el2('small',null,REPN[r.rep]));
+    del.type='button';del.setAttribute('aria-label','Apagar lembrete: '+r.text);del.addEventListener('click',()=>delRem(r));row.append(info,del);list.append(row)}
+  const nx=act[0];$('remt').textContent=nx?`${whenLabel(nx.at).replace('Hoje, ','')} · ${nx.text}`:'Lembretes'}
+function notifyWeb(body){try{if(AND||!document.hidden||!('Notification'in window)||Notification.permission!=='granted')return;const o={body,icon:'icons/icon-192.png',tag:'lumi-lemb',renotify:true,vibrate:[200,100,200]};
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification('Lumi: lembrete',o));else new Notification('Lumi: lembrete',o)}catch(e){}}
+function checkRems(){
+  if(!remReady)return;const now=Date.now(),hit=rems.filter(r=>r.at<=now);if(!hit.length)return;
+  const info=hit.map(r=>({text:r.text,at:r.at}));
+  for(const r of hit){if(r.rep!=='no'){r.at=nextAt(r);nativeSched(r)}else rems=rems.filter(x=>x!==r)}
+  saveRems();renderRems();
+  const late=info.every(x=>now-x.at>120e3);
+  const msg=info.length>1?`${late?'Você perdeu estes lembretes':'Lembretes'}: ${info.map(x=>x.text).join(', ')}.`:late?`Você tinha um lembrete às ${hm2(info[0].at)}: ${info[0].text}.`:`Lembrete: ${info[0].text}!`;
+  lastAct=now;say(msg,'surpr',9000,true);squish();
+  if(!late){sfx.alarm();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}}else sfx.surpr();
+  if(voiceOn)setTimeout(()=>speak(msg),late?300:1900);
+  notifyWeb(info.map(x=>x.text).join(' · '))}
+function parseRem(raw){
+  const q=raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),now=Date.now();let at=null,rep='no',m;
+  if(m=q.match(/(?:em|daqui a)\s+(\d+(?:[.,]\d+)?)\s*(minutos?|min|horas?|h|segundos?|seg)\b/)){const v=parseFloat(m[1].replace(',','.'));at=now+v*(/^h/.test(m[2])?3600e3:/^s/.test(m[2])?1e3:60e3)}
+  else{let h=null,mi=0;
+    if(/meio[- ]dia/.test(q))h=12;else if(/meia[- ]noite/.test(q))h=0;
+    else if(m=q.match(/(?:^|\s)(?:as|a|para as|pras|pra|ate as)\s+(\d{1,2})(?:\s*(?::|h)\s*(\d{2}))?(?=\s|h|$|[.,!?])/)){h=+m[1];mi=m[2]?+m[2]:0;if(/da (tarde|noite)/.test(q)&&h<12)h+=12}
+    if(h!=null&&h<24&&mi<60){const d=new Date();d.setHours(h,mi,0,0);let add=0;
+      if(/depois de amanha/.test(q))add=2;else if(/amanha/.test(q))add=1;
+      const wd=DIAS.findIndex(n=>new RegExp('(^|\\s)'+n).test(q));
+      if(wd>=0){add=(wd-d.getDay()+7)%7;if(add===0&&d.getTime()<=now)add=7}
+      d.setDate(d.getDate()+add);if(d.getTime()<=now)d.setDate(d.getDate()+1);at=d.getTime()}}
+  if(/tod[oa]s? (os )?dias?|diariamente/.test(q))rep='day';else if(/dias uteis/.test(q))rep='weekdays';else if(/toda semana|semanalmente|toda (segunda|terca|quarta|quinta|sexta|sabado|domingo)/.test(q))rep='week';
+  let t=' '+raw+' ';
+  for(const r of[/\s(?:em|daqui a)\s+\d+(?:[.,]\d+)?\s*(?:minutos?|min|horas?|h|segundos?|seg)(?=[\s.,!?])/gi,
+    /\s(?:[àa]s|[àa]|para as|pras|pra|até as)\s+\d{1,2}(?:\s*(?::|h)\s*\d{2})?(?:\s*h(?:oras?)?)?(?:\s+da\s+(?:manh[ãa]|tarde|noite))?(?=[\s.,!?])/gi,
+    /\s(?:ao\s+)?(?:meio[- ]dia|meia[- ]noite)(?=[\s.,!?])/gi,/\s(?:depois de amanh[ãa]|amanh[ãa]|hoje)(?=[\s.,!?])/gi,
+    /\s(?:tod[oa]s?\s+(?:os\s+|as\s+)?(?:dias?|semanas?)|diariamente|semanalmente|(?:nos\s+)?dias\s+[úu]teis|toda\s+(?:segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)(?:-feira)?)(?=[\s.,!?])/gi,
+    /\s(?:na\s+|no\s+)?(?:segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)(?:-feira)?(?=[\s.,!?])/gi])t=t.replace(r,' ');
+  t=t.replace(/^\s*(?:lumi[,!]?\s*)?(?:por favor[,]?\s*)?(?:(?:cri(?:a|e|ar)\s+(?:um\s+)?)?(?:novo\s+)?lembrete|(?:me\s+)?lembr(?:ar|a|e)(?:-me)?(?:\s+me)?)\s*(?:de|para|pra|que|:)?\s*/i,'')
+    .replace(/\s+/g,' ').replace(/^(de|para|pra|que)\s+/i,'').replace(/[\s.,!?]+$/,'').trim();
+  if(t)t=t[0].toUpperCase()+t.slice(1);
+  return{text:t||'Lembrete',at,rep}}
+const toLocalInput=ts=>{const d=new Date(ts);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`};
+function syncPerm(){const b=$('remPerm');b.hidden=!!AND||!('Notification'in window)||Notification.permission!=='default'}
+function openRem(text){$('rem').hidden=false;if(text)$('remText').value=text;if(!$('remAt').value)$('remAt').value=toLocalInput(Date.now()+30*60e3);syncPerm();renderRems();(text?$('remAt'):$('remClose')).focus()}
+function closeRem(){$('rem').hidden=true}
+$('remBtn').addEventListener('click',()=>openRem());
+$('rem').addEventListener('click',e=>{if(e.target.closest('[data-rclose]'))closeRem()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rem').hidden)closeRem()});
+$('remPerm').addEventListener('click',()=>{try{Notification.requestPermission().then(syncPerm)}catch(e){}});
+$('remQuick').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;let t;
+  if(b.dataset.add==='tom9'){const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);t=d.getTime()}else t=Date.now()+(+b.dataset.add)*60e3;$('remAt').value=toLocalInput(t)});
+$('remForm').addEventListener('submit',e=>{e.preventDefault();const text=$('remText').value.trim(),at=new Date($('remAt').value).getTime();
+  if(!text){$('remText').focus();return}if(!(at>Date.now()))return say('Escolha uma hora que ainda não passou.','think');
+  addRem(text,at,$('remRep').value);$('remText').value='';$('remRep').value='no';$('remAt').value=toLocalInput(Date.now()+30*60e3);say(`Combinado! ${whenLabel(at)} eu te lembro: ${text}.`,'happy',4000)});
+if(AND)$('remNote').textContent='No app Android, o aviso chega mesmo com o Lumi fechado.';
+renderRems();
+
 /* relógio */
 const fD=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'});
 const fFull=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -345,7 +463,7 @@ function tick(){
   const n=new Date(),h=n.getHours(),m=n.getMinutes();
   $('hm').textContent=pad(h)+':'+pad(m);$('ss').textContent=pad(n.getSeconds());$('date').textContent=cap(fD.format(n));
   if(m!==lastMin){if(lastMin!==-1&&m===0&&mood!=='sleep'){say(h===0?'É meia-noite!':h===12?'Meio-dia! Hora do almoço?':`Deu ${h} hora${h===1?'':'s'}!`,'happy',2500,true);sfx.chime()}lastMin=m}
-  timerTick()}
+  timerTick();checkRems()}
 (function loop(){tick();setTimeout(loop,1000-Date.now()%1000+5)})();
 
 /* timer */
@@ -461,6 +579,12 @@ function answer(raw){
   const q=norm(raw),n=new Date(),h=n.getHours(),nm=userName?', '+userName:'';let m;
   lastAct=Date.now();
   if(m=raw.match(/meu nome (?:é|e)\s+([^\d.,!?]{2,30})/i)){userName=cap(m[1].trim());store.set('nome',userName);return say(`Prazer, ${userName}! Vou lembrar.`,'love',2200)}
+  if(/lembr/.test(q)){
+    if(/(meus|minhas|lista|quais|ver|mostra|apaga|cancela|remove|tira)/.test(q)&&!/(me lembr|lembra de|lembre de|lembrar de|lembrete de|lembrete para|lembrete pra)/.test(q)||/^lembretes?$/.test(q)){
+      openRem();const n=rems.length;return say(n?`Você tem ${n} lembrete${n>1?'s':''}. O próximo é: ${rems.slice().sort((a,b)=>a.at-b.at)[0].text}.`:'Você ainda não tem lembretes. Crie um aqui ou diga "me lembra de beber água em 30 min".','happy',4000)}
+    const r=parseRem(raw);
+    if(!r.at){openRem(r.text==='Lembrete'?'':r.text);return say(`Quando eu devo te lembrar? Escolha a hora aqui ou diga, por exemplo, "às 15h" ou "em 30 min".`,'think',5000)}
+    addRem(r.text,r.at,r.rep);return say(`Combinado! ${whenLabel(r.at)} eu te lembro: ${r.text[0].toLowerCase()+r.text.slice(1)}${r.rep!=='no'?' ('+REPN[r.rep]+')':''}.`,'happy',4000)}
   if(/(cancela|para|pare|desliga|stop)/.test(q)&&/(timer|alarme|temporizador|cronometro)/.test(q)){if(!timer)return say('Não tem nenhum timer rodando.','think');stopTimer();return say('Timer cancelado.','happy')}
   if(/(timer|temporizador|cronometro|alarme|despertador|me avis)/.test(q)||/^\d+([.,]\d+)?\s*(min|minutos?|seg|segundos?|s|h|horas?)$/.test(q)){
     if(!(m=q.match(/(\d+(?:[.,]\d+)?)\s*(h|horas?|min|minutos?|m|seg|segundos?|s)?\b/)))return say('Quanto tempo? Diga, por exemplo: timer 5 min.','think');
@@ -486,7 +610,7 @@ function answer(raw){
   if(/(te amo|gosto de voce|fofo|lindo|amo voce)/.test(q))return say('Ownn, eu também gosto muito de você!','love',3000);
   if(/(seu nome|quem e voce|quem voce e)/.test(q))return say('Eu sou o Lumi, um bichinho assistente que mora no seu celular.','happy');
   if(/(tudo bem|como (voce )?(esta|ta|vai))/.test(q))return say(`Tô ${mood==='idle'?'ótimo':moodName[mood]}! E você${nm}?`,'happy');
-  if(/(ajuda|o que (voce )?(sabe|faz)|comandos)/.test(q))return say('Eu digo a hora, a data e a previsão do tempo, marco timer ("timer 30 min"), faço contas ("12 x 7"), conto piadas, dou dicas, jogo cara ou coroa e rolo dado. E reajo ao seu toque!','happy',4000);
+  if(/(ajuda|o que (voce )?(sabe|faz)|comandos)/.test(q))return say('Eu digo a hora, a data e a previsão do tempo, crio lembretes ("me lembra de beber água às 15h"), marco timer ("timer 30 min"), faço contas ("12 x 7"), conto piadas, dou dicas, jogo cara ou coroa e rolo dado. E reajo ao seu toque!','happy',4000);
   if(/^(oi|ola|bom dia|boa tarde|e ai|hey|opa|eae)/.test(q))return say(`${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}${nm}! Em que posso ajudar?`,'happy');
   setLook(.7,-.8);lastLook=Date.now();return say('Hmm… ainda não sei isso. Tente: hora, data, timer 5 min, piada ou 8 x 9.','think',2500)}
 
@@ -517,8 +641,11 @@ function pickVoice(){const id=store.get('vozId','');return voices.find(v=>v.voic
 function fillVoices(){const sel=$('voiceSel'),pt=voices.filter(v=>/^pt/i.test(v.lang)),list=(pt.length?pt:voices).slice().sort((a,b)=>vScore(b)-vScore(a)),cur=pickVoice();
   sel.replaceChildren(...list.map(v=>{const o=document.createElement('option');o.value=v.voiceURI;o.textContent=`${v.name} (${v.lang})`;o.selected=!!cur&&v.voiceURI===cur.voiceURI;return o}));
   if(!list.length){const o=document.createElement('option');o.textContent='Nenhuma voz encontrada neste aparelho';sel.append(o)}}
-function loadVoices(){try{voices=speechSynthesis.getVoices();fillVoices()}catch(e){}}
-if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}else fillVoices();
+function loadVoices(){if(AND){fillAndVoices();return}try{voices=speechSynthesis.getVoices();fillVoices()}catch(e){}}
+function fillAndVoices(){let vs=[];try{vs=JSON.parse(AND.voices())}catch(e){}const sel=$('voiceSel'),cur=store.get('vozId','');
+  if(!vs.length){const o=document.createElement('option');o.textContent='Voz padrão do Android';sel.replaceChildren(o);return}
+  sel.replaceChildren(...vs.map((v,i)=>{const o=document.createElement('option');o.value=v.name;o.textContent=`Voz ${i+1} · ${v.lang}${v.net?' · online':''}`;o.selected=v.name===cur;return o}))}
+if(AND)setTimeout(loadVoices,1500);else if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}else fillVoices();
 $('voiceSel').addEventListener('change',e=>{store.set('vozId',e.target.value);speak('Oi! Essa é a minha voz.')});
 for(const[id,key,def]of[['pitch','tom',1.1],['rate','vel',1]]){const r=$(id),out=$(id+'V');r.value=store.get(key,def);out.textContent=(+r.value).toFixed(2);
   r.addEventListener('input',()=>{out.textContent=(+r.value).toFixed(2);store.set(key,+r.value)})}
@@ -529,9 +656,39 @@ $('cfgBtn').addEventListener('click',openCfg);
 $('cfg').addEventListener('click',e=>{if(e.target.closest('[data-cclose]'))closeCfg()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cfg').hidden)closeCfg()});
 
+
+/* notificações do celular (só no app Android) */
+let notifs=[];try{notifs=JSON.parse(localStorage.getItem('lumi.notifs'))||[]}catch(e){notifs=[]}
+let apps=store.get('apps',{}),muted=new Set(store.get('mutedApps',[]));
+function renderNotifs(){if(!AND)return;
+  let ok=false;try{ok=AND.hasNotifAccess()}catch(e){}
+  $('naStatus').textContent=ok?'Acesso liberado. O Lumi avisa quando chegar uma notificação.':'O Lumi ainda não tem permissão para ver as notificações.';$('naOpen').hidden=ok;
+  const L=$('appsList');L.replaceChildren();const ks=Object.keys(apps);if(!ks.length)L.append(el2('p','mute','Os apps aparecem aqui quando mandarem a primeira notificação.'));
+  for(const k of ks){const b=el2('button','tb',apps[k]);b.type='button';b.setAttribute('aria-pressed',String(!muted.has(k)));b.addEventListener('click',()=>{muted.has(k)?muted.delete(k):muted.add(k);store.set('mutedApps',[...muted]);renderNotifs()});L.append(b)}
+  const N=$('notifList');N.replaceChildren();if(!notifs.length)N.append(el2('p','mute','Nenhuma ainda.'));
+  for(const n of notifs.slice(0,15)){const row=el2('div','rem'),info=el2('div');info.append(el2('b',null,`${n.app} · ${hm2(n.at||Date.now())}`),el2('span',null,[n.title,n.text].filter(Boolean).join(': ')));row.append(info);N.append(row)}}
+function handleNotif(n,live){
+  if(!n||!n.pkg)return;notifs.unshift(n);notifs=notifs.slice(0,50);try{localStorage.setItem('lumi.notifs',JSON.stringify(notifs))}catch(e){}
+  if(!apps[n.pkg]){apps[n.pkg]=n.app||n.pkg;store.set('apps',apps)}
+  if(!$('cfg').hidden)renderNotifs();
+  if(!live||muted.has(n.pkg)||!store.get('lerNotif',true))return;
+  const show=`${n.app}: ${[n.title,n.text].filter(Boolean).join(' — ')}`;
+  lastAct=Date.now();say(show.length>200?show.slice(0,197)+'…':show,'surpr',7000,true);squish();tone(880,1320,.1,'sine',.1);tone(1320,1760,.12,'sine',.1,.12);
+  if(store.get('falarNotif',true))setTimeout(()=>speak(`Notificação do ${n.app}${n.title?', de '+n.title:''}. ${n.text||''}`),400)}
+window.lumiNotif=n=>handleNotif(n,true);
+window.lumiNotifs=list=>{list.forEach(n=>handleNotif(n,false));const v=list.filter(n=>!muted.has(n.pkg));if(v.length)say(`Enquanto você estava fora chegaram ${v.length} notificaç${v.length>1?'ões':'ão'}. Veja em Ajustes.`,'surpr',5000)};
+window.lumiResume=()=>{renderNotifs();checkRems()};
+if(AND){$('andSec').hidden=false;$('naOpen').addEventListener('click',()=>{try{AND.openNotifAccess()}catch(e){}});
+  for(const[id,key,def,fn]of[['tgNotif','lerNotif',true],['tgFalar','falarNotif',true],['tgTela','telaOn',false,v=>{try{AND.keepScreenOn(v)}catch(e){}}]]){
+    const b=$(id),sync=()=>b.setAttribute('aria-pressed',String(store.get(key,def)));sync();if(fn)fn(store.get(key,def));
+    b.addEventListener('click',()=>{const v=!store.get(key,def);store.set(key,v);sync();if(fn)fn(v)})}
+  $('cfgBtn').addEventListener('click',renderNotifs);
+  for(const r of rems)nativeSched(r)}
+
 const h0=new Date().getHours();
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!AND&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 say(`${h0<12?'Bom dia':h0<18?'Boa tarde':'Boa noite'}${userName?', '+userName:''}! Eu sou o Lumi. Toque em mim ou me pergunte algo.`,'happy',2200,true);
+setTimeout(()=>{remReady=true;checkRems()},2500);
 }
 </script>
 </body>
