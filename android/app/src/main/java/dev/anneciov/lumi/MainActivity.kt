@@ -3,7 +3,12 @@ package dev.anneciov.lumi
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import androidx.core.content.ContextCompat
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -35,6 +40,16 @@ class MainActivity : Activity() {
     @Volatile private var pageReady = false
     private var geoCb: GeolocationPermissions.Callback? = null
     private var geoOrigin: String? = null
+    private val power = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            val on = i.action == Intent.ACTION_POWER_CONNECTED
+            js("window.lumiPower&&window.lumiPower($on,${battery()})")
+        }
+    }
+
+    fun battery(): Int = try {
+        (getSystemService(Context.BATTERY_SERVICE) as BatteryManager).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+    } catch (_: Exception) { -1 }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -93,6 +108,10 @@ class MainActivity : Activity() {
             if (ttsReady) tts?.language = Locale.forLanguageTag("pt-BR")
         }
         Reminders.ensureChannel(this)
+        ContextCompat.registerReceiver(this, power, IntentFilter().apply {
+            addAction(Intent.ACTION_POWER_CONNECTED)
+            addAction(Intent.ACTION_POWER_DISCONNECTED)
+        }, ContextCompat.RECEIVER_NOT_EXPORTED)
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
@@ -141,6 +160,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         instance = null
+        try { unregisterReceiver(power) } catch (_: Exception) {}
         tts?.shutdown()
         web.destroy()
         super.onDestroy()

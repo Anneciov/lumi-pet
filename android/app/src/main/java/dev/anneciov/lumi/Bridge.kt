@@ -54,6 +54,9 @@ class Bridge(private val a: MainActivity) {
     fun cancel(id: String) = Reminders.cancel(a, id)
 
     @JavascriptInterface
+    fun battery(): Int = a.battery()
+
+    @JavascriptInterface
     fun keepScreenOn(on: Boolean) {
         a.runOnUiThread {
             if (on) a.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
