@@ -1,4 +1,4 @@
-const V='lumi-v7';
+const V='lumi-v8';
 const CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon-32.png'];
 const FONT_CSS='https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap';
 
