@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lumi">
 <title>Lumi, bichinho assistente</title>
-<meta name="claude:search" content="Um pet digital: uma bola preta de vidro com dois olhos grandes e brilhantes que reagem ao toque, ficando felizes, apaixonados, surpresos, bravos, tontos ou dormindo. Mostra a hora e a data, toca um sino a cada hora e responde a pedidos simples como hora, data, timer, contas, piadas e cara ou coroa. Parecido com um Tamagotchi ou um bichinho virtual assistente.">
+<meta name="claude:search" content="Um pet digital: uma bola preta de vidro com dois olhos grandes e brilhantes que reagem ao toque, ficando felizes, apaixonados, surpresos, bravos, tontos ou dormindo. Mostra a hora e a data, toca um sino a cada hora e mostra a previsão do tempo com desenhos de sol, nuvem e chuva, e responde a pedidos simples como hora, data, timer, contas, piadas e cara ou coroa. Parecido com um Tamagotchi ou um bichinho virtual assistente.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
@@ -72,7 +72,40 @@ form{display:flex;gap:8px}
 input{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 18px}
 .send{min-height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--pink);color:#2a0717;font-weight:600;font-size:16px}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){.holder,.ball.sq,.bubble.pop{animation:none}}
+.wx{grid-column:1/-1;margin-top:10px;display:flex;align-items:center;gap:8px;min-height:44px;padding:3px 16px 3px 6px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:15px;text-align:left;width:max-content;max-width:100%}
+.wx canvas{width:34px;height:34px;flex:none}
+.wx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet{position:fixed;inset:0;z-index:10;display:grid;align-items:end;justify-items:center}
+.sheet[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:#000a}
+.panel{position:relative;width:min(100%,560px);max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:26px 26px 0 0;padding:18px 18px max(24px,env(safe-area-inset-bottom));display:grid;gap:12px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.ph{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.ph h2{margin:0;font-size:26px;font-weight:600;line-height:1.1}
+.mute{color:var(--mute);margin:2px 0 0;font-size:14px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:24px;line-height:1;flex:none}
+.now{display:flex;align-items:center;gap:14px;background:linear-gradient(160deg,#1d2636,#0b0e14);color:#f2f0ec;border-radius:22px;padding:12px 18px 12px 8px}
+.now canvas{width:120px;height:120px;flex:none}
+.temp{font-size:56px;font-weight:600;line-height:1}
+.now .mute{color:#aab3c2}
+#wxDesc{font-size:18px}
+.panel h3{margin:6px 0 0;font-size:16px;font-weight:500;color:var(--mute)}
+.hours{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.hours::-webkit-scrollbar{display:none}
+.hr{flex:none;width:64px;display:grid;justify-items:center;gap:1px;padding:10px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.hr canvas{width:40px;height:40px}
+.hr b{font-size:17px;font-weight:600}
+.rain{color:#3f93e0;font-size:13px;min-height:1.2em}
+.days{display:grid;gap:6px}
+.day{display:grid;grid-template-columns:4.6em 36px 2.8em minmax(0,1fr);align-items:center;gap:8px;padding:4px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.day canvas{width:36px;height:36px}
+.rng{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trk{flex:1;height:6px;border-radius:3px;background:var(--line);position:relative}
+.trk i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#6fb6f5,#ffc94a,#ff7a5a)}
+.loc{display:grid;gap:8px}
+#wxRes{display:grid;gap:6px}
+#wxRes button{min-height:44px;text-align:left;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+@media(prefers-reduced-motion:reduce){.holder,.ball.sq,.bubble.pop,.panel{animation:none}}
 </style>
 </head>
 <body data-mood="idle">
@@ -84,6 +117,7 @@ input{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--line);bac
       <button class="tb" id="snd" aria-pressed="true">Som</button>
       <button class="tb" id="voz" aria-pressed="false">Voz</button>
     </div>
+    <button class="wx" id="wx" aria-label="Abrir previsão do tempo"><canvas id="wxi"></canvas><span id="wxt">Ver previsão do tempo</span></button>
     <div class="tbox" id="tbox" hidden>Timer <b id="tleft">0:00</b><button id="tcancel" aria-label="Cancelar timer">×</button></div>
   </header>
 
@@ -101,8 +135,10 @@ input{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--line);bac
     <div class="chips" id="chips">
       <button class="chip">Que horas são?</button>
       <button class="chip">Que dia é hoje?</button>
-      <button class="chip">Timer 1 min</button>
-      <button class="chip">Timer 5 min</button>
+      <button class="chip">Previsão do tempo</button>
+      <button class="chip">Vai chover amanhã?</button>
+      <button class="chip">Timer 30 min</button>
+      <button class="chip">Timer 1 hora</button>
       <button class="chip">Conta uma piada</button>
       <button class="chip">Me dá uma dica</button>
       <button class="chip">Cara ou coroa</button>
@@ -113,6 +149,23 @@ input{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--line);bac
     <form id="ask"><input id="q" placeholder="Fale com o Lumi…" autocomplete="off" enterkeyhint="send" aria-label="Mensagem para o Lumi"><button class="send">Enviar</button></form>
   </section>
 </main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="scrim" data-close></div>
+  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="wxTitle">
+    <header class="ph"><div><h2 id="wxTitle">Previsão do tempo</h2><p class="mute" id="wxPlace"></p></div><button class="x" id="wxClose" data-close aria-label="Fechar">×</button></header>
+    <div class="now"><canvas id="wxBig"></canvas><div><div class="temp" id="wxTemp">--°</div><div id="wxDesc"></div><p class="mute" id="wxMore"></p></div></div>
+    <h3>Próximas horas</h3><div class="hours" id="wxHours"></div>
+    <h3>Próximos dias</h3><div class="days" id="wxDays"></div>
+    <h3>Lugar</h3>
+    <div class="loc">
+      <button class="tb" id="wxGps" type="button">Usar minha localização</button>
+      <form id="wxSearch"><input id="wxQ" placeholder="Ou digite uma cidade" autocomplete="off" enterkeyhint="search" aria-label="Buscar cidade"><button class="send">Buscar</button></form>
+      <div id="wxRes"></div>
+    </div>
+    <p class="mute">Dados de previsão: Open-Meteo. Sem internet, o Lumi mostra a última previsão salva.</p>
+  </section>
+</div>
 
 <script>
 {
@@ -145,8 +198,8 @@ const sfx={
   chime(){tone(880,880,.3,'sine',.1);tone(660,660,.45,'sine',.1,.32)}};
 
 /* humor */
-const moodName={idle:'tranquilo',happy:'feliz',love:'apaixonado',surpr:'surpreso',angry:'bravo',dizzy:'tonto',sleepy:'com sono',sleep:'dormindo',think:'pensativo'};
-const M={idle:{s:'o',c:'#f6f3ec'},happy:{s:'h',c:'#fff1d2'},love:{s:'l',c:'#ff62b0'},surpr:{s:'o',c:'#f6f3ec',k:1.16,p:.5},angry:{s:'o',c:'#ff6b5e',lid:.36,tilt:.6},dizzy:{s:'x',c:'#c9b6ff'},sleepy:{s:'o',c:'#c4cad8',lid:.52},sleep:{s:'z',c:'#9aa3b8'},think:{s:'o',c:'#f6f3ec',lid:.14}};
+const moodName={idle:'tranquilo',happy:'feliz',love:'apaixonado',surpr:'surpreso',angry:'bravo',dizzy:'tonto',sleepy:'com sono',sleep:'dormindo',think:'pensativo',weather:'olhando o céu'};
+const M={idle:{s:'o',c:'#f6f3ec'},happy:{s:'h',c:'#fff1d2'},love:{s:'l',c:'#ff62b0'},surpr:{s:'o',c:'#f6f3ec',k:1.16,p:.5},angry:{s:'o',c:'#ff6b5e',lid:.36,tilt:.6},dizzy:{s:'x',c:'#c9b6ff'},sleepy:{s:'o',c:'#c4cad8',lid:.52},sleep:{s:'z',c:'#9aa3b8'},think:{s:'o',c:'#f6f3ec',lid:.14},weather:{s:'w',c:'#f6f3ec'}};
 let timer=null,mood='idle',moodT=0,lastAct=Date.now(),lastLook=0;
 function setMood(m,ms){mood=m;document.body.dataset.mood=m;$('mood').textContent=moodName[m];clearTimeout(moodT);if(ms)moodT=setTimeout(()=>setMood('idle'),ms)}
 function squish(){ball.classList.remove('sq');void ball.offsetWidth;ball.classList.add('sq');S.jump=1}
@@ -198,8 +251,12 @@ function frame(t){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,W);
   if(R){const col=`rgb(${S.c.map(Math.round).join(',')})`,br=calm?0:Math.sin(t/900)*.012*R;
     const cx=R+S.lx*.13*R,cy=R+S.ly*.1*R+br-S.jump*.07*R,open=bl*S.sw;
-    eye(cx-.3*R,cy,-1,open,col,t);eye(cx+.3*R,cy,1,open,col,t);
+    if(S.shape==='w'&&wxShow){ctx.save();ctx.translate(R,R*.84);ctx.scale(open,open);drawWx(ctx,wxShow.kind,0,0,.34*R,calm?0:t/1000,dpr);ctx.restore();
+      ctx.save();ctx.globalAlpha=open;ctx.fillStyle='#f6f3ec';ctx.shadowColor='#f6f3ec';ctx.shadowBlur=.06*R*dpr;ctx.font=`600 ${.2*R}px Fredoka,sans-serif`;ctx.textAlign='center';ctx.fillText(wxShow.temp+'°',R,R*1.58);ctx.restore()}
+    else{eye(cx-.3*R,cy,-1,open,col,t);eye(cx+.3*R,cy,1,open,col,t)}
     if(mood==='sleep')zzz(t,col)}
+  if(sheetOpen&&bigKind){const k=Math.min(window.devicePixelRatio||1,3),bc=$('wxBig');if(bc.width!==Math.round(120*k)){bc.width=bc.height=Math.round(120*k)}
+    const bx=bc.getContext('2d');bx.setTransform(k,0,0,k,0,0);bx.clearRect(0,0,120,120);drawWx(bx,bigKind,60,64,30,calm?0:t/1000,k)}
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
@@ -273,6 +330,98 @@ function timerTick(){
   ring.style.opacity=1;rc.style.strokeDashoffset=100*(1-left/timer.total);$('tleft').textContent=fmt(left)}
 $('tcancel').addEventListener('click',()=>{stopTimer();say('Timer cancelado.','idle')});
 
+/* tempo */
+let wxShow=null,sheetOpen=false,bigKind=null;
+const WXN={0:'céu limpo',1:'quase limpo',2:'parcialmente nublado',3:'nublado',45:'neblina',48:'neblina',51:'garoa fraca',53:'garoa',55:'garoa forte',56:'garoa gelada',57:'garoa gelada',61:'chuva fraca',63:'chuva',65:'chuva forte',66:'chuva gelada',67:'chuva gelada',71:'neve fraca',73:'neve',75:'neve forte',77:'neve',80:'pancadas de chuva',81:'pancadas de chuva',82:'temporal',85:'neve',86:'neve',95:'trovoadas',96:'trovoadas com granizo',99:'trovoadas com granizo'};
+function wxKind(c,day){if(c===0)return day?'sun':'moon';if(c<=2)return day?'psun':'pmoon';if(c===3)return'cloud';if(c<=48)return'fog';if(c<=57)return'drizzle';if(c<=67||(c>=80&&c<=82))return'rain';if(c<=86)return'snow';return'storm'}
+function drawWx(c,k,x,y,s,t,glow){
+  c.save();c.lineCap='round';c.lineJoin='round';
+  const sh=(col,b)=>{c.shadowColor=col;c.shadowBlur=glow?b*glow:0};
+  const dot=(a,b,r)=>{c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fill()};
+  const sun=(a,b,r)=>{sh('#ffcf4a',r*.7);c.strokeStyle='#ffcf4a';c.lineWidth=r*.2;
+    for(let i=0;i<8;i++){const g=i*Math.PI/4+t*.5;c.beginPath();c.moveTo(a+Math.cos(g)*r*1.35,b+Math.sin(g)*r*1.35);c.lineTo(a+Math.cos(g)*r*1.75,b+Math.sin(g)*r*1.75);c.stroke()}
+    c.fillStyle='#ffd84f';dot(a,b,r)};
+  const moon=(a,b,r)=>{sh('#fff1c4',r*.7);c.save();c.beginPath();c.rect(a-r*3,b-r*3,r*6,r*6);c.arc(a+r*.55,b-r*.35,r*.85,0,Math.PI*2,true);c.clip('evenodd');c.fillStyle='#fff1c4';dot(a,b,r);c.restore()};
+  const cloud=(a,b,w,col)=>{sh(col,w*.18);c.fillStyle=col;dot(a-w*.27,b,w*.23);dot(a+w*.03,b-w*.12,w*.31);dot(a+w*.3,b+w*.02,w*.2);
+    c.beginPath();if(c.roundRect)c.roundRect(a-w*.5,b-w*.02,w,w*.25,w*.125);else c.rect(a-w*.5,b-w*.02,w,w*.25);c.fill()};
+  const drops=(n,col,len,sp)=>{c.shadowBlur=0;c.strokeStyle=col;c.lineWidth=s*.11;
+    for(let i=0;i<n;i++){const ph=(t*sp+i*.37)%1,a=x-s*.55+i*(s*1.1/(n-1||1)),b=y+s*.35+ph*s*.75;c.globalAlpha=1-ph*.8;c.beginPath();c.moveTo(a,b);c.lineTo(a-s*.08,b+s*len);c.stroke()}c.globalAlpha=1};
+  if(k==='sun')sun(x,y,s*.6);
+  else if(k==='moon')moon(x,y,s*.7);
+  else if(k==='psun'||k==='pmoon'){k==='psun'?sun(x-s*.35,y-s*.32,s*.42):moon(x-s*.35,y-s*.35,s*.48);cloud(x+s*.18,y+s*.25,s*1.45,'#eef2f8')}
+  else if(k==='cloud'){cloud(x-s*.35,y-s*.12,s*1.1,'#aab5c8');cloud(x+s*.12,y+s*.18,s*1.6,'#eef2f8')}
+  else if(k==='fog'){cloud(x,y-s*.28,s*1.5,'#d3d9e4');c.shadowBlur=0;c.strokeStyle='#c4ccd9';c.lineWidth=s*.13;
+    for(let i=0;i<3;i++){const o=Math.sin(t*1.2+i*1.7)*s*.15;c.beginPath();c.moveTo(x-s*.75+o,y+s*.28+i*s*.24);c.lineTo(x+s*.75+o-(i%2)*s*.3,y+s*.28+i*s*.24);c.stroke()}}
+  else if(k==='drizzle'){cloud(x,y-s*.3,s*1.65,'#cdd5e2');drops(3,'#8ec7f7',.14,1.1)}
+  else if(k==='rain'){cloud(x,y-s*.3,s*1.7,'#b9c3d4');drops(5,'#5fb0f6',.26,1.6)}
+  else if(k==='snow'){cloud(x,y-s*.3,s*1.65,'#e3e8f1');c.shadowBlur=0;c.fillStyle='#ffffff';
+    for(let i=0;i<5;i++){const ph=(t*.5+i*.31)%1;c.globalAlpha=1-ph*.7;dot(x-s*.55+i*s*.27+Math.sin(t*2+i)*s*.06,y+s*.35+ph*s*.7,s*.075)}c.globalAlpha=1}
+  else{cloud(x,y-s*.3,s*1.7,'#8e99ae');drops(4,'#5fb0f6',.22,1.6);const fl=(t%2.2)<.12;sh('#ffd84f',s*.5);c.fillStyle=fl?'#fff6b0':'#ffd84f';
+    c.beginPath();c.moveTo(x+s*.08,y+s*.05);c.lineTo(x-s*.18,y+s*.5);c.lineTo(x,y+s*.5);c.lineTo(x-s*.12,y+s*.9);c.lineTo(x+s*.25,y+s*.38);c.lineTo(x+s*.06,y+s*.38);c.lineTo(x+s*.2,y+s*.05);c.closePath();c.fill()}
+  c.restore()}
+function wxIcon(kind,size,id){const c=document.createElement('canvas'),k=Math.min(window.devicePixelRatio||1,3);c.width=c.height=Math.round(size*k);if(id)c.id=id;
+  const x=c.getContext('2d');x.scale(k,k);drawWx(x,kind,size/2,size/2+size*.02,size*.28,0,0);return c}
+const hhmm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
+async function fetchWx(force){
+  const loc=store.get('wxloc',null);if(!loc)return null;
+  const old=store.get('wxdata',null);if(!force&&old&&old.lat===loc.lat&&old.lon===loc.lon&&Date.now()-old.at<30*60e3)return old;
+  try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+    const r=await fetch(u);if(!r.ok)throw new Error(r.status);const w={at:Date.now(),lat:loc.lat,lon:loc.lon,d:await r.json()};store.set('wxdata',w);return w}
+  catch(e){return old&&old.lat===loc.lat&&old.lon===loc.lon?old:null}}
+function hourIdx(d){const n=new Date(),key=`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}T${pad(n.getHours())}:00`;const i=d.hourly.time.findIndex(t=>t>=key);return i<0?0:i}
+const fW=new Intl.DateTimeFormat('pt-BR',{weekday:'short'});
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+function renderWx(w){
+  if(!w||!w.d||!w.d.current)return;const d=w.d,c=d.current,loc=store.get('wxloc',{name:''}),kind=wxKind(c.weather_code,c.is_day),desc=WXN[c.weather_code]||'tempo variado';
+  $('wxi').replaceWith(wxIcon(kind,34,'wxi'));$('wxt').textContent=`${Math.round(c.temperature_2m)}° · ${desc} · ${loc.name}`;
+  bigKind=kind;$('wxPlace').textContent=`${loc.name} · atualizado às ${hhmm(w.at)}`;
+  $('wxTemp').textContent=Math.round(c.temperature_2m)+'°';$('wxDesc').textContent=cap(desc);
+  $('wxMore').textContent=`Sensação ${Math.round(c.apparent_temperature)}° · Umidade ${c.relative_humidity_2m}% · Vento ${Math.round(c.wind_speed_10m)} km/h`;
+  const h=d.hourly,i0=hourIdx(d),H=$('wxHours');H.replaceChildren();
+  for(let i=i0;i<Math.min(i0+24,h.time.length);i++){const p=h.precipitation_probability[i];
+    const box=el('div','hr');box.append(el('span',null,i===i0?'Agora':h.time[i].slice(11,13)+'h'),wxIcon(wxKind(h.weather_code[i],h.is_day[i]),40),el('b',null,Math.round(h.temperature_2m[i])+'°'),el('span','rain',p!=null&&p>0?p+'%':''));H.append(box)}
+  const dd=d.daily,mn=Math.min(...dd.temperature_2m_min),mx=Math.max(...dd.temperature_2m_max),sp=(mx-mn)||1,D=$('wxDays');D.replaceChildren();
+  dd.time.forEach((t,i)=>{const lo=dd.temperature_2m_min[i],hi=dd.temperature_2m_max[i],p=dd.precipitation_probability_max[i];
+    const row=el('div','day'),rng=el('div','rng'),trk=el('div','trk'),bar=el('i');
+    bar.style.left=((lo-mn)/sp*100)+'%';bar.style.width=Math.max(4,(hi-lo)/sp*100)+'%';trk.append(bar);
+    rng.append(el('span',null,Math.round(lo)+'°'),trk,el('span',null,Math.round(hi)+'°'));
+    row.append(el('span',null,i===0?'Hoje':i===1?'Amanhã':cap(fW.format(new Date(t+'T12:00')).replace('.',''))),wxIcon(wxKind(dd.weather_code[i],1),36),el('span','rain',p!=null&&p>0?p+'%':''),rng);D.append(row)})}
+function openSheet(){$('sheet').hidden=false;sheetOpen=true;const loc=store.get('wxloc',null),w=store.get('wxdata',null);
+  if(w&&loc)renderWx(w);else $('wxPlace').textContent=loc?'Carregando…':'Escolha um lugar lá embaixo para ver a previsão.';
+  if(loc)fetchWx().then(w2=>{if(w2)renderWx(w2);else if(!w)$('wxPlace').textContent='Sem internet agora. Tente de novo depois.'});$('wxClose').focus()}
+function closeSheet(){$('sheet').hidden=true;sheetOpen=false}
+$('sheet').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetOpen)closeSheet()});
+$('wx').addEventListener('click',openSheet);
+function locate(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error('gps'));
+  navigator.geolocation.getCurrentPosition(async p=>{const lat=+p.coords.latitude.toFixed(3),lon=+p.coords.longitude.toFixed(3);let name='Sua localização';
+    try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=pt`);const j=await r.json();name=j.city||j.locality||j.principalSubdivision||name}catch(e){}
+    ok({lat,lon,name})},no,{timeout:15000,maximumAge:36e5})})}
+async function setLoc(loc){store.set('wxloc',loc);$('wxRes').replaceChildren();$('wxQ').value='';$('wxPlace').textContent='Carregando…';
+  const w=await fetchWx(true);if(w){renderWx(w);say(`Pronto! Agora eu vejo o tempo em ${loc.name}.`,'happy')}else $('wxPlace').textContent='Sem internet agora. Tente de novo depois.'}
+$('wxGps').addEventListener('click',async()=>{const b=$('wxGps');b.textContent='Procurando…';
+  try{await setLoc(await locate())}catch(e){$('wxPlace').textContent='Não consegui sua localização. Permita o acesso ou digite a cidade.'}b.textContent='Usar minha localização'});
+$('wxSearch').addEventListener('submit',async e=>{e.preventDefault();const q=$('wxQ').value.trim(),box=$('wxRes');if(!q)return;box.textContent='Buscando…';
+  try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=pt&format=json`),j=await r.json(),rs=j.results||[];box.replaceChildren();
+    if(!rs.length){box.textContent='Não achei essa cidade.';return}
+    for(const c of rs){const b=el('button',null,[c.name,c.admin1,c.country].filter(Boolean).join(', '));b.type='button';b.addEventListener('click',()=>setLoc({lat:c.latitude,lon:c.longitude,name:c.name}));box.append(b)}}
+  catch(err){box.textContent='Sem internet agora.'}});
+async function askWeather(q){
+  if(!store.get('wxloc',null)){say('Primeiro me diga onde você está: use sua localização ou digite a cidade.','think');openSheet();return}
+  say('Olhando o céu…','think',0,true);
+  const w=await fetchWx();if(!w){say('Não consegui ver o tempo. Estou sem internet?','think');return}
+  renderWx(w);const d=w.d,dd=d.daily,loc=store.get('wxloc'),tm=/amanha/.test(q),i=tm?1:0;
+  const code=tm?dd.weather_code[1]:d.current.weather_code,p=dd.precipitation_probability_max[i]||0,lo=Math.round(dd.temperature_2m_min[i]),hi=Math.round(dd.temperature_2m_max[i]);
+  wxShow={kind:wxKind(code,tm?1:d.current.is_day),temp:tm?hi:Math.round(d.current.temperature_2m)};
+  let t=tm?`Amanhã em ${loc.name}: ${WXN[code]||'tempo variado'}, de ${lo}° a ${hi}°, com ${p}% de chance de chuva.`
+          :`Agora faz ${Math.round(d.current.temperature_2m)}° em ${loc.name}, ${WXN[code]||'tempo variado'}. Hoje vai de ${lo}° a ${hi}°, com ${p}% de chance de chuva.`;
+  if(p>=50)t+=' Leve o guarda-chuva!';else if(hi>=30)t+=' Vai fazer calor, beba água!';else if(lo<=12)t+=' Vai esfriar, leve um casaco!';
+  if(Date.now()-w.at>3*3600e3)t+=` (previsão salva às ${hhmm(w.at)})`;
+  say(t,'weather',8000)}
+$('wxi').replaceWith(wxIcon('psun',34,'wxi'));
+if(store.get('wxloc',null)){renderWx(store.get('wxdata',null));fetchWx().then(w=>w&&renderWx(w))}
+setInterval(()=>fetchWx().then(w=>w&&renderWx(w)),30*60e3);
+
 /* assistente */
 const piadas=['Por que a estrela foi à escola? Para ficar mais brilhante!','O que o zero disse para o oito? Que cinto bonito!','Qual é o doce preferido do átomo? Pé de molécula.','Por que o livro de matemática estava triste? Tinha problemas demais.','Por que o computador foi ao médico? Estava com vírus.','O que o pato disse para a pata? Vem quá!'];
 const dicas=['Beba um copo de água agora. Seu corpo agradece.','Levante e estique as costas por 30 segundos.','Uma tarefa de cada vez. Comece pela menor.','Olhe pela janela por 20 segundos para descansar os olhos.','Respire fundo: 4 segundos puxando, 4 segurando, 4 soltando.','Mande uma mensagem para alguém de quem você gosta.'];
@@ -294,6 +443,8 @@ function answer(raw){
     const r=/\+|mais/.test(o)?a+b:/-|menos/.test(o)?a-b:/x|\*|vezes/.test(o)?a*b:b===0?NaN:a/b;
     if(isNaN(r))return say('Dividir por zero? Nem eu consigo!','dizzy');
     return say(`Dá ${(+r.toFixed(6)).toLocaleString('pt-BR')}.`,'happy')}
+  if(/falta/.test(q)&&timer)return say(`Faltam ${fmt(timer.end-Date.now())} no timer.`,'happy');
+  if(/(tempo|clima|previs|chuva|chov|temperatura|frio|calor|guarda.chuva|\bsol\b|nublado|graus)/.test(q))return askWeather(q);
   if(/(hora|horas|horario)/.test(q))return say(`Agora são ${pad(h)}:${pad(n.getMinutes())}${nm}.`,'happy');
   if(/(data|que dia|dia e hoje|hoje)/.test(q))return say(`Hoje é ${fFull.format(n)}.`,'happy');
   if(/piada|engracad/.test(q))return say(pick(piadas),'happy',3500);
@@ -306,7 +457,7 @@ function answer(raw){
   if(/(te amo|gosto de voce|fofo|lindo|amo voce)/.test(q))return say('Ownn, eu também gosto muito de você!','love',3000);
   if(/(seu nome|quem e voce|quem voce e)/.test(q))return say('Eu sou o Lumi, um bichinho assistente que mora no seu celular.','happy');
   if(/(tudo bem|como (voce )?(esta|ta|vai))/.test(q))return say(`Tô ${mood==='idle'?'ótimo':moodName[mood]}! E você${nm}?`,'happy');
-  if(/(ajuda|o que (voce )?(sabe|faz)|comandos)/.test(q))return say('Eu digo a hora e a data, marco timer ("timer 10 min"), faço contas ("12 x 7"), conto piadas, dou dicas, jogo cara ou coroa e rolo dado. E reajo ao seu toque!','happy',4000);
+  if(/(ajuda|o que (voce )?(sabe|faz)|comandos)/.test(q))return say('Eu digo a hora, a data e a previsão do tempo, marco timer ("timer 30 min"), faço contas ("12 x 7"), conto piadas, dou dicas, jogo cara ou coroa e rolo dado. E reajo ao seu toque!','happy',4000);
   if(/^(oi|ola|bom dia|boa tarde|e ai|hey|opa|eae)/.test(q))return say(`${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}${nm}! Em que posso ajudar?`,'happy');
   setLook(.7,-.8);lastLook=Date.now();return say('Hmm… ainda não sei isso. Tente: hora, data, timer 5 min, piada ou 8 x 9.','think',2500)}
 
