@@ -22,7 +22,7 @@
    PICTURE: bola preta brilhante, olhos vivos que seguem o dedo e mudam de humor
    COLOUR and TYPE: grafite noturno, olhos brancos, pupilas laranja, rosa no carinho; Fredoka
    LAYOUT: relógio no topo, bola no centro, conversa embaixo; tudo numa tela */
-:root{color-scheme:light dark;--bg:light-dark(#e2dfda,#0c0d11);--ink:light-dark(#16171b,#f2f0ec);--mute:light-dark(#5e5c57,#9c9a93);--card:light-dark(#ffffff,#17191f);--line:light-dark(#cbc7c0,#272a33);--pink:#ff5fae;--glow:light-dark(#ffffff00,#6ff0e012)}
+:root{color-scheme:light dark;--bg:light-dark(#e2dfda,#0c0d11);--ink:light-dark(#16171b,#f2f0ec);--mute:light-dark(#5e5c57,#9c9a93);--card:light-dark(#ffffff,#17191f);--line:light-dark(#cbc7c0,#272a33);--pink:#ff5fae;--glow:light-dark(#ffffff00,#4a7dff1c);--b1:#2f4f93;--b2:#142554;--b3:#08112e;--b4:#030716;--bl:#2a3d6e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overscroll-behavior:none}
@@ -42,7 +42,9 @@ body[data-mood=sleep],body[data-mood=sleepy]{--glow:#5a6bff1e}
 .tools{grid-column:2;grid-row:1/3;display:flex;gap:8px}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .tb{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:15px}
-.tb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tb[aria-pressed=true],.ib[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tbox{grid-column:1/-1;margin-top:8px;display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:4px 4px 4px 16px;border-radius:24px;background:var(--pink);color:#2a0717;font-weight:500}
 .tbox[hidden]{display:none}
 .tbox b{font-variant-numeric:tabular-nums;font-weight:600;font-size:18px}
@@ -51,7 +53,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .stage::before{content:"";position:absolute;width:min(80%,420px);aspect-ratio:1;border-radius:50%;background:var(--glow);filter:blur(56px);transition:background-color .6s}
 .holder{position:relative;width:min(80vw,100%,46dvh,400px);aspect-ratio:1;animation:float 5s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-7px)}}
-.ball{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 26%,#2b303b 0,#12141a 38%,#050608 70%,#000 100%);box-shadow:0 0 0 1px #2c303a,0 0 0 7px light-dark(#cfccc6,#15171c),0 0 0 8px light-dark(#bdb9b2,#2a2e37),0 28px 60px -10px #000a,inset 0 -14px 34px #ffffff08,inset 0 10px 24px #ffffff12;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:12px}
+.ball{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 26%,var(--b1) 0,var(--b2) 38%,var(--b3) 70%,var(--b4) 100%);box-shadow:0 0 0 1px var(--bl),0 0 0 7px light-dark(#cfccc6,#15171c),0 0 0 8px light-dark(#bdb9b2,#2a2e37),0 28px 60px -10px #000a,inset 0 -14px 34px #ffffff08,inset 0 10px 24px #ffffff12;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:12px}
 .ball::after{content:"";position:absolute;left:16%;top:9%;width:44%;height:20%;border-radius:50%;background:radial-gradient(closest-side,#ffffff1f,#ffffff00);transform:rotate(-24deg);pointer-events:none}
 .ball.sq{animation:sq .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes sq{25%{transform:scale(1.07,.92)}60%{transform:scale(.97,1.04)}}
@@ -105,6 +107,14 @@ input{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--line);bac
 .loc{display:grid;gap:8px}
 #wxRes{display:grid;gap:6px}
 #wxRes button{min-height:44px;text-align:left;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:grid;justify-items:center;gap:4px;padding:6px 8px;border:2px solid transparent;border-radius:16px;background:none;font-size:14px;min-width:76px}
+.sw i{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.sw[aria-pressed=true]{border-color:var(--pink)}
+select{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 12px}
+.sl{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;align-items:center;gap:10px;font-size:15px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+input[type=range]{min-height:32px;padding:0;border:0;background:none;accent-color:var(--pink);width:100%}
 @media(prefers-reduced-motion:reduce){.holder,.ball.sq,.bubble.pop,.panel{animation:none}}
 </style>
 </head>
@@ -114,8 +124,9 @@ input{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--line);bac
     <div class="clock"><span id="hm">--:--</span><small id="ss">00</small></div>
     <div class="date"><span id="date"></span> · Lumi está <b id="mood">tranquilo</b></div>
     <div class="tools">
-      <button class="tb" id="snd" aria-pressed="true">Som</button>
-      <button class="tb" id="voz" aria-pressed="false">Voz</button>
+      <button class="ib" id="snd" aria-pressed="true" aria-label="Som" title="Som"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+      <button class="ib" id="voz" aria-pressed="false" aria-label="Voz falada" title="Voz"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
+      <button class="ib" id="cfgBtn" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg></button>
     </div>
     <button class="wx" id="wx" aria-label="Abrir previsão do tempo"><canvas id="wxi"></canvas><span id="wxt">Ver previsão do tempo</span></button>
     <div class="tbox" id="tbox" hidden>Timer <b id="tleft">0:00</b><button id="tcancel" aria-label="Cancelar timer">×</button></div>
@@ -167,6 +178,23 @@ input{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--line);bac
   </section>
 </div>
 
+<div class="sheet" id="cfg" hidden>
+  <div class="scrim" data-cclose></div>
+  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="cfgT">
+    <header class="ph"><h2 id="cfgT">Ajustes</h2><button class="x" id="cfgClose" data-cclose aria-label="Fechar">×</button></header>
+    <h3>Cor do Lumi</h3>
+    <div class="opts" id="colors"></div>
+    <h3>Dormir depois de ficar sem mexer</h3>
+    <div class="opts" id="sleepSel"></div>
+    <h3>Voz</h3>
+    <select id="voiceSel" aria-label="Escolher voz"></select>
+    <label class="sl">Tom <input type="range" id="pitch" min="0.6" max="1.8" step="0.05"><output id="pitchV"></output></label>
+    <label class="sl">Velocidade <input type="range" id="rate" min="0.7" max="1.4" step="0.05"><output id="rateV"></output></label>
+    <button class="send" id="testVoice" type="button">Testar voz</button>
+    <p class="mute">As vozes vêm do próprio celular. As mais naturais costumam ter "Natural", "Google", "Premium" ou "Aprimorada" no nome. No iPhone, dá para baixar vozes melhores em Ajustes › Acessibilidade › Conteúdo Falado › Vozes › Português (Brasil).</p>
+  </section>
+</div>
+
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -206,7 +234,8 @@ function squish(){ball.classList.remove('sq');void ball.offsetWidth;ball.classLi
 function say(t,m,ms=2600,quiet){
   bubble.textContent=t;bubble.classList.remove('pop');void bubble.offsetWidth;bubble.classList.add('pop');
   if(m){setMood(m,ms);if(!quiet&&sfx[m])sfx[m]()}
-  if(voiceOn&&!quiet&&'speechSynthesis'in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.pitch=1.7;u.rate=1.08;speechSynthesis.speak(u)}catch(e){}}}
+  if(voiceOn&&!quiet)speak(t)}
+function speak(t){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/°/g,' graus')),v=pickVoice();if(v)u.voice=v;u.lang=v?v.lang:'pt-BR';u.pitch=store.get('tom',1.1);u.rate=store.get('vel',1);speechSynthesis.speak(u)}catch(e){}}
 
 /* rosto desenhado */
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -301,9 +330,9 @@ window.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!down&&moo
 /* piscar e vida */
 (function blink(){setTimeout(()=>{if(['idle','surpr','angry','sleepy','think'].includes(mood))S.blink=performance.now();blink()},1800+Math.random()*4200)})();
 setInterval(()=>{
-  if(down)return;const idle=Date.now()-lastAct,h=new Date().getHours(),night=h>=23||h<6;
-  if(mood==='idle'&&idle>(night?15e3:35e3)){setMood('sleepy');bubble.textContent='Hmm… tô ficando com sono…'}
-  else if(mood==='sleepy'&&idle>(night?30e3:70e3))say('Zzz… toque em mim para me acordar.','sleep',0);
+  if(down)return;const idle=Date.now()-lastAct,mins=store.get('sono',5),lim=mins?mins*60e3:Infinity;
+  if(mood==='idle'&&idle>lim*.8){setMood('sleepy');bubble.textContent='Hmm… tô ficando com sono…'}
+  else if(mood==='sleepy'&&idle>lim)say('Zzz… toque em mim para me acordar.','sleep',0);
   if(mood==='sleep'||mood==='sleepy')setLook(0,.3);
   else if(mood==='idle'&&Date.now()-lastLook>3000&&Math.random()<.45)setLook(Math.random()*1.6-.8,Math.random()*1.2-.6)},1500);
 
@@ -469,6 +498,36 @@ const syncBtns=()=>{$('snd').setAttribute('aria-pressed',String(soundOn));$('voz
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;store.set('som',soundOn);syncBtns();if(soundOn)sfx.happy()});
 $('voz').addEventListener('click',()=>{voiceOn=!voiceOn;store.set('voz',voiceOn);syncBtns();if(!voiceOn){try{speechSynthesis.cancel()}catch(e){}}else say('Voz ligada!')});
 syncBtns();
+
+/* ajustes */
+const COLORS={azul:['Azul escuro','#2f4f93','#142554','#08112e','#030716','#2a3d6e'],preto:['Preto','#2b303b','#12141a','#050608','#000000','#2c303a'],roxo:['Roxo','#4a3283','#23174a','#100a26','#06030f','#3d2d6b'],verde:['Verde-água','#1f6168','#0f3137','#06191d','#020a0c','#24545a']};
+function applyColor(k){const c=COLORS[k]||COLORS.azul,r=document.documentElement.style;['--b1','--b2','--b3','--b4','--bl'].forEach((n,i)=>r.setProperty(n,c[i+1]));
+  for(const b of document.querySelectorAll('#colors .sw'))b.setAttribute('aria-pressed',String(b.dataset.c===k))}
+$('colors').innerHTML=Object.entries(COLORS).map(([k,c])=>`<button class="sw" data-c="${k}" aria-pressed="false"><i style="background:radial-gradient(circle at 34% 26%,${c[1]},${c[2]} 45%,${c[4]})"></i>${c[0]}</button>`).join('');
+$('colors').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;store.set('cor',b.dataset.c);applyColor(b.dataset.c);squish()});
+applyColor(store.get('cor','azul'));
+const SLEEP=[[2,'2 min'],[5,'5 min'],[15,'15 min'],[30,'30 min'],[0,'Nunca']];
+$('sleepSel').innerHTML=SLEEP.map(([m,n])=>`<button class="tb" data-m="${m}" aria-pressed="false">${n}</button>`).join('');
+const syncSleep=()=>{const m=store.get('sono',5);for(const b of document.querySelectorAll('#sleepSel .tb'))b.setAttribute('aria-pressed',String(+b.dataset.m===m))};
+$('sleepSel').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;store.set('sono',+b.dataset.m);lastAct=Date.now();if(mood==='sleepy')setMood('idle');syncSleep()});
+syncSleep();
+let voices=[];
+const vScore=v=>(/^pt[-_]BR/i.test(v.lang)?20:/^pt/i.test(v.lang)?10:0)+(/natural|neural|online|premium|enhanced|aprimorad|google/i.test(v.name)?5:0)+(v.localService?0:1);
+function pickVoice(){const id=store.get('vozId','');return voices.find(v=>v.voiceURI===id)||[...voices].sort((a,b)=>vScore(b)-vScore(a))[0]||null}
+function fillVoices(){const sel=$('voiceSel'),pt=voices.filter(v=>/^pt/i.test(v.lang)),list=(pt.length?pt:voices).slice().sort((a,b)=>vScore(b)-vScore(a)),cur=pickVoice();
+  sel.replaceChildren(...list.map(v=>{const o=document.createElement('option');o.value=v.voiceURI;o.textContent=`${v.name} (${v.lang})`;o.selected=!!cur&&v.voiceURI===cur.voiceURI;return o}));
+  if(!list.length){const o=document.createElement('option');o.textContent='Nenhuma voz encontrada neste aparelho';sel.append(o)}}
+function loadVoices(){try{voices=speechSynthesis.getVoices();fillVoices()}catch(e){}}
+if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}else fillVoices();
+$('voiceSel').addEventListener('change',e=>{store.set('vozId',e.target.value);speak('Oi! Essa é a minha voz.')});
+for(const[id,key,def]of[['pitch','tom',1.1],['rate','vel',1]]){const r=$(id),out=$(id+'V');r.value=store.get(key,def);out.textContent=(+r.value).toFixed(2);
+  r.addEventListener('input',()=>{out.textContent=(+r.value).toFixed(2);store.set(key,+r.value)})}
+$('testVoice').addEventListener('click',()=>speak(`Oi${userName?', '+userName:''}! Eu sou o Lumi. Agora faz ${$('hm').textContent}.`));
+function openCfg(){$('cfg').hidden=false;loadVoices();$('cfgClose').focus()}
+function closeCfg(){$('cfg').hidden=true}
+$('cfgBtn').addEventListener('click',openCfg);
+$('cfg').addEventListener('click',e=>{if(e.target.closest('[data-cclose]'))closeCfg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cfg').hidden)closeCfg()});
 
 const h0=new Date().getHours();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
