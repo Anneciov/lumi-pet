@@ -12,6 +12,9 @@ import androidx.core.content.ContextCompat
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
@@ -40,6 +43,8 @@ class MainActivity : Activity() {
     @Volatile private var pageReady = false
     private var geoCb: GeolocationPermissions.Callback? = null
     private var geoOrigin: String? = null
+    private var recognizer: SpeechRecognizer? = null
+    private var listenAfterPermission = false
     private val power = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             val on = i.action == Intent.ACTION_POWER_CONNECTED
@@ -119,11 +124,67 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 3) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED && listenAfterPermission) listen()
+            else js("window.lumiListen&&window.lumiListen('denied')")
+            listenAfterPermission = false
+        }
         if (requestCode == 2) {
             geoCb?.invoke(geoOrigin, grantResults.any { it == PackageManager.PERMISSION_GRANTED }, false)
             geoCb = null
         }
     }
+
+    private fun q(s: String) = JSONObject.quote(s)
+
+    fun listen() = runOnUiThread {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            listenAfterPermission = true
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 3)
+            return@runOnUiThread
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            js("window.lumiListen&&window.lumiListen('unavailable')")
+            return@runOnUiThread
+        }
+        try { tts?.stop() } catch (_: Exception) {}
+        recognizer?.destroy()
+        val r = SpeechRecognizer.createSpeechRecognizer(this)
+        recognizer = r
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(p: Bundle?) { js("window.lumiListen&&window.lumiListen('start')") }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(v: Float) {}
+            override fun onBufferReceived(b: ByteArray?) {}
+            override fun onEndOfSpeech() { js("window.lumiListen&&window.lumiListen('end')") }
+            override fun onEvent(t: Int, p: Bundle?) {}
+            override fun onError(e: Int) {
+                val code = when (e) {
+                    SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "nomatch"
+                    SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "network"
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "denied"
+                    else -> "error"
+                }
+                js("window.lumiListen&&window.lumiListen('$code')")
+            }
+            override fun onPartialResults(b: Bundle?) {
+                val t = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: return
+                js("window.lumiHeard&&window.lumiHeard(${q(t)},false)")
+            }
+            override fun onResults(b: Bundle?) {
+                val t = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: ""
+                js("window.lumiHeard&&window.lumiHeard(${q(t)},true)")
+            }
+        })
+        r.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        })
+    }
+
+    fun stopListen() = runOnUiThread { try { recognizer?.stopListening() } catch (_: Exception) {} }
 
     fun js(code: String) = runOnUiThread { if (!isDestroyed) web.evaluateJavascript(code, null) }
 
@@ -161,6 +222,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         instance = null
         try { unregisterReceiver(power) } catch (_: Exception) {}
+        recognizer?.destroy()
         tts?.shutdown()
         web.destroy()
         super.onDestroy()

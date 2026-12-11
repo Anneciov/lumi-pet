@@ -57,6 +57,15 @@ class Bridge(private val a: MainActivity) {
     fun battery(): Int = a.battery()
 
     @JavascriptInterface
+    fun listen() = a.listen()
+
+    @JavascriptInterface
+    fun stopListen() = a.stopListen()
+
+    @JavascriptInterface
+    fun stopSpeak() { try { a.tts?.stop() } catch (_: Exception) {} }
+
+    @JavascriptInterface
     fun keepScreenOn(on: Boolean) {
         a.runOnUiThread {
             if (on) a.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
